@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-// Regression tests for Modal focus handling (issue #10): a parent re-render that passes a new
-// inline onClose must not move focus away from the field the user is typing in.
+// Regression tests for Modal focus handling: a parent re-render that passes a new inline onClose
+// must not move focus away from the field the user is typing in (#10), and closing a dialog
+// returns focus to the element that opened it, even when a child has autoFocus (#13).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Modal } from "./ui";
@@ -63,6 +64,49 @@ describe("Modal focus", () => {
 
     rerender(tree(false));
     expect(document.activeElement).toBe(opener);
+  });
+
+  it("restores focus to the opener on close when a child has autoFocus", () => {
+    const tree = (open: boolean) => (
+      <>
+        <button>Opener</button>
+        <Modal open={open} onClose={() => {}} title="T">
+          <button>Cancel</button>
+          <button autoFocus>Confirm</button>
+        </Modal>
+      </>
+    );
+    const { rerender } = render(tree(false));
+    const opener = screen.getByRole("button", { name: "Opener" });
+    opener.focus();
+
+    rerender(tree(true));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Confirm" }));
+
+    rerender(tree(false));
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("restores focus to the right opener when reopened from another button", () => {
+    const tree = (open: boolean) => (
+      <>
+        <button>One</button>
+        <button>Two</button>
+        <Modal open={open} onClose={() => {}} title="T">
+          <input aria-label="field" autoFocus />
+        </Modal>
+      </>
+    );
+    const { rerender } = render(tree(false));
+    screen.getByRole("button", { name: "One" }).focus();
+    rerender(tree(true));
+    rerender(tree(false));
+
+    const two = screen.getByRole("button", { name: "Two" });
+    two.focus();
+    rerender(tree(true));
+    rerender(tree(false));
+    expect(document.activeElement).toBe(two);
   });
 
   it("calls the latest onClose on Escape", () => {

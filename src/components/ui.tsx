@@ -340,9 +340,14 @@ export function Modal({
   useLayoutEffect(() => {
     onCloseRef.current = onClose;
   });
+  // The element that opened the dialog, saved while rendering: by the time effects run, React has
+  // already focused an autoFocus child, so document.activeElement is inside the dialog (#13).
+  const openerRef = useRef<HTMLElement | null>(null);
+  if (open && !openerRef.current) {
+    openerRef.current = document.activeElement as HTMLElement | null;
+  }
   useEffect(() => {
     if (!open) return;
-    const prev = document.activeElement as HTMLElement | null;
     const el = ref.current;
     // A React autoFocus child is already focused during commit; leave focus where it is then.
     if (!el?.contains(document.activeElement)) {
@@ -375,7 +380,9 @@ export function Modal({
     document.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("keydown", onKey, true);
-      prev?.focus?.();
+      const opener = openerRef.current;
+      openerRef.current = null;
+      opener?.focus?.();
     };
   }, [open]);
 
