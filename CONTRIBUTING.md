@@ -35,7 +35,7 @@ npm run record:tour  # re-records the README demo animation (needs Chrome and `b
 
 `npm run demo` opens `/demo.html`. Add `?window=popover&frame=340x500`, `?window=idle&frame=440x260`, `&theme=dark`, `&onboarded=0` or `&clean=1` (hides the menu bar hint). It's the quickest way to work on UI without building the native app.
 
-Data from the dev app lives in `~/Library/Application Support/app.hourmint.desktop/` (`hourmint.sqlite`, `backups/`, `logos/`). Logs are in `~/Library/Logs/app.hourmint.desktop/`.
+Data from the dev app lives in `~/Library/Application Support/app.hourmint.desktop/` (`hourmint.sqlite`, `backups/`, `logos/`). Logs are in `~/Library/Logs/app.hourmint.desktop/Hourmint.log` (Settings > Show log file). The sandboxed App Store build keeps both under `~/Library/Containers/app.hourmint.desktop/Data/Library/` instead.
 
 ## Code layout
 

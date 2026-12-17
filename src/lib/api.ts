@@ -282,6 +282,7 @@ export interface AppInfo {
 export interface DataInfo {
   dbPath: string;
   backupDir: string;
+  logPath: string;
   backups: BackupFile[];
   schemaVersion: number;
   appVersion: string;

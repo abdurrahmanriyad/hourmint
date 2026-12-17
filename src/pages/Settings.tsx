@@ -255,6 +255,9 @@ function DataSection() {
               <Button size="sm" variant="ghost" onClick={() => openUrl(`${REPO}/issues/new`)}>
                 {t.settings.reportProblem}
               </Button>
+              <Button size="sm" variant="ghost" onClick={() => api.revealPath(info.logPath)}>
+                {t.settings.showLogFile}
+              </Button>
               <Button size="sm" variant="ghost" onClick={() => openUrl(REPO)}>
                 {t.settings.starOnGitHub}
               </Button>

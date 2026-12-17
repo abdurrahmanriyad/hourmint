@@ -30,11 +30,19 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init());
     let app = builder
-        // Local log file only (~/Library/Logs/app.hourmint.desktop/), for support requests.
+        // Local log file only, for support requests: ~/Library/Logs/app.hourmint.desktop/Hourmint.log,
+        // or the same path inside ~/Library/Containers/app.hourmint.desktop/Data/ for the sandboxed
+        // App Store build. Settings > Show log file reveals it in either case.
         .plugin(
-            // Default targets: stdout and the log directory.
             tauri_plugin_log::Builder::new()
+                .clear_targets()
+                .targets([
+                    tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Stdout),
+                    tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir { file_name: None }),
+                ])
                 .level(log::LevelFilter::Info)
+                // Local time, so log lines match the clock the user remembers.
+                .timezone_strategy(tauri_plugin_log::TimezoneStrategy::UseLocal)
                 .max_file_size(1_000_000)
                 .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepOne)
                 .build(),
