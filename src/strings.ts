@@ -314,6 +314,7 @@ export const t = {
     privacyOffline: "Hourmint stores all data on this Mac and never connects to the internet.",
     checkUpdates: "Check for updates",
     reportProblem: "Report a problem",
+    showLogFile: "Show log file",
     starOnGitHub: "Star on GitHub",
     website: "Website",
     checking: "Checking…",

@@ -51,5 +51,5 @@ body:
     id: logs
     attributes:
       label: Logs or screenshots
-      description: Logs are in ~/Library/Logs/app.hourmint.desktop/. Paste the relevant lines, or drag in a screenshot.
+      description: In Hourmint, open Settings and click Show log file (it is in ~/Library/Logs/app.hourmint.desktop/). Paste the relevant lines, or drag in a screenshot.
       render: text

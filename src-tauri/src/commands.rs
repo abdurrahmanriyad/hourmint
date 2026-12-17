@@ -449,6 +449,8 @@ pub async fn export_all(app: AppHandle, state: S<'_>, format: String) -> AppResu
 pub struct DataInfo {
     pub db_path: String,
     pub backup_dir: String,
+    /// The log file, or its folder if nothing has been logged yet.
+    pub log_path: String,
     pub backups: Vec<db::BackupFile>,
     pub schema_version: i64,
     pub app_version: String,
@@ -456,9 +458,13 @@ pub struct DataInfo {
 
 #[tauri::command]
 pub fn data_info(app: AppHandle, state: S) -> AppResult<DataInfo> {
+    let log_dir = app.path().app_log_dir().map_err(|e| AppError::Other(e.to_string()))?;
+    let log_file = log_dir.join(format!("{}.log", app.package_info().name));
+    let log_path = if log_file.exists() { log_file } else { log_dir };
     Ok(DataInfo {
         db_path: state.paths.db_path.to_string_lossy().into_owned(),
         backup_dir: state.paths.backup_dir.to_string_lossy().into_owned(),
+        log_path: log_path.to_string_lossy().into_owned(),
         backups: db::list_backups(&state.paths.backup_dir),
         schema_version: db::schema_version(),
         app_version: app.package_info().version.to_string(),
